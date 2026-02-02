@@ -232,8 +232,32 @@ public void onEnable() {
         IGLanguagesAPI api = IGLanguages.getInstance().getAPI();
         
         // Get a translation for a player
-        String message = api.getMessage(player, "messages.welcome");
+        String message = api.getPlayerTranslation(player, "messages.welcome");
         player.sendMessage(message);
+
+        // Get default language
+        String defaultLang = api.getDefaultLang();
+
+        // Check if language exists
+        if(api.hasLanguage("pt_br")) {
+             // ...
+        }
+
+        // Reload the plugin
+        api.reload();
     }
 }
 ```
+
+### Available API Methods
+
+| Method | Description |
+| :--- | :--- |
+| [getPlayerLang(Player)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#38-47) | Gets the player's current language code. |
+| [setPlayerLang(Player, String)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/manager/LangManager.java#93-110) | Sets and saves a player's language. |
+| [getPlayerTranslation(Player, String)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#70-80) | Gets a translation using the player's language. |
+| [getLangTranslation(String, String)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#59-69) | Gets a translation for a specific language code. |
+| [getAvailableLangs()](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#81-89) | Returns a list of all loaded language codes. |
+| [getDefaultLang()](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#143-151) | Returns the server's default language. |
+| [hasLanguage(String)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#152-162) | Checks if a language code is loaded. |
+| [reload()](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/manager/LangManager.java#167-173) | Reloads the plugin configuration and languages. |
