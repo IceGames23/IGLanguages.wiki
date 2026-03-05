@@ -181,6 +181,46 @@ gui_menus:
          display_name: "%lang_menus.main_shop%"
 ```
 
+### 4. Parameterized Placeholders (Dynamic Arguments)
+
+Pass dynamic values directly into your translations using `{0}`, `{1}`, etc. This lets you reuse the same translation template with different arguments — no need to create a separate key for every variant!
+
+**Syntax:** `%lang_<key>:<arg0>,<arg1>,...%`
+
+**In `langs/en_us/menus/lobby.yml`:**
+```yaml
+server_name: "⚑ Lobby {0}"
+server_lore:
+  - " ● Connected: {0}"
+  - " ● Max Capacity: {1}"
+```
+
+**Usage in any plugin config (DeluxeMenus, scoreboard, etc.):**
+```yaml
+display_name: "%lang_menus.lobby_server_name:#01%"
+lore:
+  - "%lang_menus.lobby_server_lore:{server_online},{server_max_players}%"
+```
+
+**Result:**
+```
+⚑ Lobby #01
+ ● Connected: 42
+ ● Max Capacity: 100
+```
+
+#### How it works
+| Feature | Syntax | Example |
+| :--- | :--- | :--- |
+| Simple arg | `{0}`, `{1}`, ... | `%lang_key:value%` → replaces `{0}` with `value` |
+| Multiple args | Comma-separated | `%lang_key:a,b,c%` → `{0}`=a, `{1}`=b, `{2}`=c |
+| PAPI in args | Bracket placeholders | `%lang_key:{player_name},{server_online}%` → resolved automatically |
+| Literal comma | Escape with `\,` | `%lang_key:hello\, world%` → arg = `hello, world` |
+| Missing arg | Left as-is | `{2}` with only 2 args stays as `{2}` |
+| No args | Works as before | `%lang_key%` → fully backward compatible |
+
+> **Tip:** Arguments also work inside nested `%lang_*%` placeholders! If a translation contains `%lang_other_key:arg%`, the inner placeholder is resolved with its own arguments.
+
 ---
 
 ## 🔌 For Developers (API)
@@ -230,10 +270,17 @@ import me.icegames.iglanguages.api.IGLanguagesAPI;
 public void onEnable() {
     if (Bukkit.getPluginManager().isPluginEnabled("IGLanguages")) {
         IGLanguagesAPI api = IGLanguages.getInstance().getAPI();
-        
+
         // Get a translation for a player
         String message = api.getPlayerTranslation(player, "messages.welcome");
         player.sendMessage(message);
+
+        // Get a translation with arguments ({0}, {1}, ...)
+        String lobby = api.getPlayerTranslation(player, "menus.lobby_server_name", "#01");
+        String lore = api.getPlayerTranslation(player, "menus.lobby_server_lore", "42", "100");
+
+        // Get translation by language code with arguments
+        String msg = api.getLangTranslation("en_us", "menus.lobby_server_name", "Arena");
 
         // Get default language
         String defaultLang = api.getDefaultLang();
@@ -256,7 +303,9 @@ public void onEnable() {
 | [getPlayerLang(Player)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#38-47) | Gets the player's current language code. |
 | [setPlayerLang(Player, String)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/manager/LangManager.java#93-110) | Sets and saves a player's language. |
 | [getPlayerTranslation(Player, String)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#70-80) | Gets a translation using the player's language. |
+| getPlayerTranslation(Player, String, String...) | Gets a translation with parameterized arguments (`{0}`, `{1}`, ...). |
 | [getLangTranslation(String, String)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#59-69) | Gets a translation for a specific language code. |
+| getLangTranslation(String, String, String...) | Gets a translation for a language with parameterized arguments. |
 | [getAvailableLangs()](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#81-89) | Returns a list of all loaded language codes. |
 | [getDefaultLang()](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#143-151) | Returns the server's default language. |
 | [hasLanguage(String)](file:///c:/Users/icega/IdeaProjects/IGLanguages/src/main/java/me/icegames/iglanguages/api/IGLanguagesAPI.java#152-162) | Checks if a language code is loaded. |
