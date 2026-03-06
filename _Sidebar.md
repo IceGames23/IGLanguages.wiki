@@ -1,5 +1,3 @@
-### 📖 Navigation
-
 - [[Home]]
 - [[Installation]]
 - [[Getting Started|Getting-Started]]
